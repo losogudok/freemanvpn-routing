@@ -354,21 +354,21 @@
         "type": "remote",
         "tag": "geoip-private",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geoip@7c3fe215889412a37d939c125c454eacf2d62ae3/sing-box/private.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geoip@e06b2632179c47f6f3d0a1e1c21435f95aaa5dc6/sing-box/private.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geoip-direct",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geoip@7c3fe215889412a37d939c125c454eacf2d62ae3/sing-box/direct.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geoip@e06b2632179c47f6f3d0a1e1c21435f95aaa5dc6/sing-box/direct.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geoip-blizzard",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geoip@7c3fe215889412a37d939c125c454eacf2d62ae3/sing-box/blizzard.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geoip@e06b2632179c47f6f3d0a1e1c21435f95aaa5dc6/sing-box/blizzard.srs",
         "download_detour": "direct"
       }
     ],
