@@ -10,9 +10,9 @@
   "DomesticDNSType": "DoH",
   "DomesticDNSDomain": "https://77.88.8.8/dns-query",
   "DomesticDNSIP": "77.88.8.8",
-  "Geoipurl": "https://raw.githubusercontent.com/losogudok/freemanvpn-geoip/202612081413/release/geoip.dat",
+  "Geoipurl": "https://raw.githubusercontent.com/losogudok/freemanvpn-geoip/202612091625/release/geoip.dat",
   "Geositeurl": "https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/202611292120/release/geosite.dat",
-  "LastUpdated": "1796739180",
+  "LastUpdated": "1796833500",
   "DnsHosts": {
     "lkfl2.nalog.ru": "213.24.64.175",
     "lknpd.nalog.ru": "213.24.64.181"
