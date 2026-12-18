@@ -132,29 +132,34 @@ imported profile is temporary: subscription refresh replaces it.
 
 ### Probes and selection
 
-The client probes all injected outbounds at an average interval of one
-minute, retaining three recent results, with a five-second timeout and
-`https://www.gstatic.com/generate_204` as the destination. The default
-HTTP method is HEAD. `leastPing` selects the alive candidate with the
-smallest observed delay. There are no leastLoad-specific settings such
-as `expected`, `maxRTT`, or `tolerance` in this variant. Existing
-connections are not moved when selection changes.
+The client probes all injected outbounds at an average interval of 30 seconds
+(`interval: "30s"`, `sampling: 2`, 60-second burst window with two randomly
+placed probes per window), retaining two recent results, with a five-second
+timeout, HTTP `GET`, and `https://www.youtube.com/generate_204` as the
+destination. `leastPing` selects the alive candidate with the smallest observed
+average delay. There are no leastLoad-specific settings such as `expected`,
+`maxRTT`, or `tolerance` in this variant. Existing connections are not moved
+when selection changes.
 
-This measures response latency to Gstatic's connectivity endpoint through each
-server. It does not measure sustained video throughput or every
-`googlevideo.com` CDN route, so a fast probe is not a guarantee of faster
-video playback. The earlier leastLoad variant prioritized latency
-variation; this variant prioritizes observed latency instead.
+This measures response latency to YouTube's web endpoint through each server.
+It does not measure sustained video throughput or every `googlevideo.com` CDN
+route, so a fast probe is not a guarantee of faster video playback. The earlier
+leastLoad variant prioritized latency variation; this variant prioritizes
+observed latency instead.
 
 The existing file names, pool host tag `FREEMAN_AUTO_LEASTLOAD`, and
 balancer tag `auto-leastload` are retained so existing host assignments
 and generated routing references remain compatible. The strategy itself
-is now `leastPing`.
+is `leastPing`.
 
-If no candidate qualifies, **proxy-routed traffic** uses the `block`
-fallback. DEFAULT's intentional direct routes continue to work. Selection
-and failure detection depend on periodic probes, and a blocked probe
-destination can exclude an otherwise working server.
+If no candidate qualifies (for example, during cold start before the first
+probe completes, after a brief network interruption, or if the probe endpoint
+itself is unreachable), **proxy-routed traffic** uses the fixed `auto-proxy`
+fallback (the first injected pool member). It does not cycle through the
+remaining pool members and does not leak to `direct`; DEFAULT's intentional
+direct routes continue to work. Failover for a dead node requires both retained
+samples to fail, which typically takes about 45–60 seconds and up to ~120
+seconds in the worst case due to random probe placement inside each window.
 
 ## Verify
 
@@ -165,7 +170,7 @@ Check a generated subscription for a test user with access to all five hosts:
   expected addresses and panel-generated transport settings.
 - Both selectors contain `auto-proxy`, including the first outbound.
 - Proxy rules reference `auto-leastload`; direct and block rules match the
-  rendered DEFAULT policy. The fallback `block` is defined.
+  rendered DEFAULT policy. The fallback `auto-proxy` is defined.
 
 The generated customer subscription contains credentials; keep it private.
 Extract its virtual-entry object from the subscription array and validate

@@ -28,7 +28,15 @@ class HappRenderTest(unittest.TestCase):
             for field in ("dns", "inbounds", "fakedns", "outbounds"):
                 self.assertEqual(auto.get(field), default.get(field))
             self.assertEqual(auto["routing"]["balancers"][0]["strategy"], {"type": "leastPing"})
-            self.assertEqual(auto["routing"]["balancers"][0]["fallbackTag"], "block")
+            self.assertEqual(auto["routing"]["balancers"][0]["fallbackTag"], "auto-proxy")
+            self.assertEqual(auto["burstObservatory"]["pingConfig"], {
+                "destination": "https://www.youtube.com/generate_204",
+                "connectivity": "",
+                "interval": "30s",
+                "sampling": 2,
+                "timeout": "5s",
+                "httpMethod": "GET",
+            })
             self.assertTrue(auto["burstObservatory"]["subjectSelector"])
             for rule in auto["routing"]["rules"]:
                 self.assertNotEqual(rule.get("outboundTag"), "proxy")
