@@ -87,12 +87,32 @@ class SingBoxTest(unittest.TestCase):
                          xray_ip_categories(self.xray, "direct"))
 
     def test_dns_split_and_static_hosts_match_xray_default(self):
-        xray_dns = self.xray["dns"]["servers"][0]["domains"]
+        fakedns = next(s for s in self.xray["dns"]["servers"]
+                       if isinstance(s, dict) and s.get("address") == "fakedns")
+        self.assertEqual(fakedns["domains"], ["geosite:blizzard"])
+        self.assertTrue(fakedns["skipFallback"])
+        direct_out = next(o for o in self.xray["outbounds"] if o.get("tag") == "direct")
+        self.assertEqual(direct_out["streamSettings"]["sockopt"]["domainStrategy"], "UseIP")
+
+        domestic = next(s for s in self.xray["dns"]["servers"]
+                        if isinstance(s, dict) and s.get("address", "").startswith("https://"))
+        xray_dns = domestic["domains"]
         self.assertTrue(all(value.startswith("geosite:") for value in xray_dns))
         expected = [value.split(":", 1)[1] for value in xray_dns]
 
-        dns_direct = next(rule for rule in self.singbox["dns"]["rules"]
-                          if rule.get("server") == "dns-yandex")
+        dns_rules = self.singbox["dns"]["rules"]
+        blizzard_fakeip_index = next(
+            i for i, rule in enumerate(dns_rules)
+            if rule.get("server") == "dns-fakeip"
+            and rule.get("rule_set") == ["geosite-blizzard"]
+        )
+        dns_direct_index = next(
+            i for i, rule in enumerate(dns_rules)
+            if rule.get("server") == "dns-yandex"
+        )
+        self.assertLess(blizzard_fakeip_index, dns_direct_index)
+        self.assertEqual(dns_rules[blizzard_fakeip_index].get("query_type"), ["A"])
+        dns_direct = dns_rules[dns_direct_index]
         self.assertEqual(singbox_categories(dns_direct, "geosite-"), expected)
 
         hosts = next(server for server in self.singbox["dns"]["servers"]

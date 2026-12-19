@@ -35,7 +35,9 @@ def profile_from_xray(source, metadata):
                    DomainStrategy=source['routing']['domainStrategy'],
                    DnsHosts=source['dns'].get('hosts', {}),
                    FakeDNS='true' if source.get('fakeDns', source.get('fakedns')) else 'false')
-    domestic, remote = source['dns']['servers']
+    dns_servers = [s for s in source['dns']['servers']
+                   if not (isinstance(s, dict) and s.get('address') == 'fakedns') and s != 'fakedns']
+    domestic, remote = dns_servers
     # Native profiles choose domestic DNS by DirectSites. Xray-specific DNS
     # selectors stay in the full JSON; only resolver endpoints are projected.
     for prefix, address in (('Domestic', domestic['address']), ('Remote', remote)):

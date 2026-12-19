@@ -25,7 +25,9 @@ class RoutingProfilesTest(unittest.TestCase):
             source = json.loads(source_path.read_text())
             direct = next(r for r in source['routing']['rules'] if r.get('outboundTag') == 'direct' and 'domain' in r)
             direct['domain'].append('full:shared-policy.invalid')
-            source['dns']['servers'][0]['domains'].append('full:shared-policy.invalid')
+            domestic = next(s for s in source['dns']['servers']
+                            if isinstance(s, dict) and s.get('address', '').startswith('https://'))
+            domestic['domains'].append('full:shared-policy.invalid')
             source['dns']['hosts']['shared-host.invalid'] = '192.0.2.12'
             source_path.write_text(json.dumps(source))
             profile = json.loads((REPO / 'HAPP/JSONSUB.JSON').read_text())

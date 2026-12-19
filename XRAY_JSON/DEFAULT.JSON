@@ -5,6 +5,13 @@
   "dns": {
     "servers": [
       {
+        "address": "fakedns",
+        "domains": [
+          "geosite:blizzard"
+        ],
+        "skipFallback": true
+      },
+      {
         "address": "https://77.88.8.8/dns-query",
         "domains": [
           "geosite:private",
@@ -134,7 +141,12 @@
   "outbounds": [
     {
       "tag": "direct",
-      "protocol": "freedom"
+      "protocol": "freedom",
+      "streamSettings": {
+        "sockopt": {
+          "domainStrategy": "UseIP"
+        }
+      }
     },
     {
       "tag": "block",
