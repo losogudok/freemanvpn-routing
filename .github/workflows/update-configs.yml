@@ -302,7 +302,7 @@ jobs:
           SSH_OPTS=(-o StrictHostKeyChecking=no -o ConnectTimeout=10 -i ~/.ssh/deploy_key)
 
           # Comma-separated user@host or user@host:port entries.
-          IFS=',' read -ra SERVERS <<< "${{ secrets.DEPLOY_SERVERS }}"
+          IFS=',' read -ra SERVERS <<< "${{ vars.DEPLOY_SERVERS }}"
 
           TOTAL=${#SERVERS[@]}
           FAIL_COUNT=0
