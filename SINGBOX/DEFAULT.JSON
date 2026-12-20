@@ -50,16 +50,6 @@
       },
       {
         "rule_set": [
-          "geosite-blizzard"
-        ],
-        "query_type": [
-          "A"
-        ],
-        "action": "route",
-        "server": "dns-fakeip"
-      },
-      {
-        "rule_set": [
           "geosite-private",
           "geosite-category-ru",
           "geosite-whitelist",
