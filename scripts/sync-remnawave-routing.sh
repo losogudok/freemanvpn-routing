@@ -369,6 +369,15 @@ SETTINGS_PATCH_PAYLOAD="$(
     --slurpfile singbox "$work_dir/singbox-template.json" \
     --slurpfile happ_target "$work_dir/happ-target.json" \
     '
+      # Preserve the current panel audience. Only these two exact
+      # user-agent combinations are supported for the general compact rule.
+      def general_happ_rule:
+        .enabled == true
+        and all(.conditions[]; .headerName == "user-agent" and .operator == "CONTAINS"
+          and .caseSensitive == false)
+        and ((.conditions | map(.value | ascii_downcase) | sort) as $clients
+          | (.operator == "AND" and $clients == ["happ"])
+            or (.operator == "OR" and $clients == ["happ", "onexray"]));
       (.response // .) as $settings
       | ($settings.responseRules.rules // []) as $rules
       | ([$rules | to_entries[] | select(.value.name == "SINGBOX") | .key] | .[0]) as $singbox_index
@@ -388,12 +397,9 @@ SETTINGS_PATCH_PAYLOAD="$(
         ) then error("Happ requires an enabled personal AND rule before HAPP with exact short UUID and Happ user-agent conditions")
         elif $happ_target[0] != null and ($private | length) == 0 and (
           ($happ_indices | length) != 1
-          or $rules[$happ_indices[0]].enabled != true or $rules[$happ_indices[0]].operator != "AND"
-          or ($rules[$happ_indices[0]].conditions | length) != 1
-          or (any($rules[$happ_indices[0]].conditions[]?; .headerName == "user-agent"
-              and .operator == "CONTAINS" and (.value | ascii_downcase) == "happ" and .caseSensitive == false) | not)
+          or ($rules[$happ_indices[0]] | general_happ_rule | not)
           or ($fallback_index != null and $happ_indices[0] > $fallback_index)
-        ) then error("General Happ delivery requires one enabled HAPP AND rule with only the Happ user-agent condition before fallback")
+        ) then error("Expected one enabled HAPP rule before fallback for Happ alone or Happ OR OneXray")
         elif $settings.responseRules == null then
           error("responseRules is null in subscription settings; create Response Rules in the panel first")
         elif ([$rules[] | select(.name == "HAPP")] | length) != 1 then

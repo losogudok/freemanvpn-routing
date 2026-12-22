@@ -327,6 +327,33 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(self.patches.count(COMPACT_UUID), 1)
         self.assertEqual(self.patches.count(COMPACT_AUTO_UUID), 1)
 
+    def test_shared_happ_onexray_rule_keeps_its_audience_during_mihomo_sync(self):
+        self.share_happ_and_v2raytun_templates()
+        self.add_mihomo_template()
+        path = self.rendered_dir / "mihomo/template_remnawave.yaml"
+        path.parent.mkdir()
+        shutil.copy(self.root / "MIHOMO/template_remnawave.yaml", path)
+        with (self.rendered_dir / "SHA256SUMS").open("a") as manifest:
+            manifest.write(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  mihomo/template_remnawave.yaml\n")
+        rules = self.settings["responseRules"]["rules"]
+        rules[:] = [rule for rule in rules if rule["name"] != "HAPP_PRIVATE_RUSSIAN_IP"]
+        happ = next(rule for rule in rules if rule["name"] == "HAPP")
+        happ.update(enabled=True, operator="OR", conditions=[
+            {"headerName": "user-agent", "operator": "CONTAINS", "value": client, "caseSensitive": False}
+            for client in ("happ", "onexray")])
+        conditions = copy.deepcopy(happ["conditions"])
+        happ["conditions"][1]["value"] = "unrelated"
+        self.assertNotEqual(self.run_sync().returncode, 0)
+        self.assertEqual(self.patches, [])
+        happ["conditions"] = conditions
+        result = self.run_sync()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        current = {rule["name"]: rule for rule in self.settings["responseRules"]["rules"]}
+        self.assertEqual(current["HAPP"]["operator"], "OR")
+        self.assertEqual(current["HAPP"]["conditions"], conditions)
+        self.assertEqual(current["MIHOMO"]["responseModifications"]["excludeHostsByTags"],
+                         ["XRAY_COMPACT_ONLY", "XRAY_EXPANDED_ONLY"])
+
     def test_shared_compact_rollback_restores_each_target_once(self):
         self.share_happ_and_v2raytun_templates()
         self.failure = "settings"
