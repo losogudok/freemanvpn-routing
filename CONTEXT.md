@@ -24,8 +24,11 @@ _Avoid_: Sing-box config file, manual sing-box JSON
 The binary `.srs` files published by the FreemanVPN geo repositories and pinned by release commit in the Sing-box Client Routing Template.
 _Avoid_: Geoip/geosite DAT files, remote lists
 
+**Mihomo Client Routing Template**:
+The YAML configuration served to RabbitHole and Mihomo by Remnawave. CI derives routing and DNS from Xray DEFAULT and checks the published FreemanVPN domain lists and IP sets against the expanded policy.
+
 **Default Client Routing Profiles**:
-The standard HAPP, INCY, v2RayTun and sing-box routing policies distributed to every matching subscription request.
+The standard HAPP, INCY, v2RayTun, sing-box and Mihomo routing policies distributed to every matching subscription request.
 _Avoid_: Selected profiles, INCY profile, HAPP profile
 
 **Routing Change**:
@@ -33,5 +36,5 @@ A byte-for-byte change to any generated Default Client Routing Profile artifact.
 _Avoid_: Repository change, configuration change
 
 **Routing Synchronization**:
-The coordinated replacement of every distributed routing artifact — the HAPP and INCY Client Routing Payloads, the Client Routing Template and, once its template exists, the Sing-box Client Routing Template — after a Routing Change. All configured targets are updated together or neither is changed.
+The coordinated replacement of every distributed routing artifact — the HAPP and INCY Client Routing Payloads, the Xray Client Routing Templates and the configured Sing-box and Mihomo Client Routing Templates — after a Routing Change. All configured targets are updated together or neither is changed.
 _Avoid_: Client update, panel deployment

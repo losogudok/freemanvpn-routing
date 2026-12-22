@@ -10,6 +10,11 @@ on:
   pull_request:
     paths:
       - XRAY_JSON/**
+      - MIHOMO/**
+      - response_rules.json
+      - scripts/render-mihomo.py
+      - scripts/check-mihomo.py
+      - scripts/tests/test_mihomo.py
       - HAPP/JSONSUB.JSON
       - scripts/render-routing-profiles.py
       - scripts/tests/test_routing_profiles.py
@@ -49,12 +54,28 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Install Mihomo for RabbitHole validation
+        shell: bash
+        env:
+          MIHOMO_VERSION: v1.19.34
+          MIHOMO_SHA256: 2763f5b414527f7baf6dc57e3f82f3ab561eedf34bfd7c2f2cde1f7e592efe06
+        run: |
+          set -euo pipefail
+          python3 -m pip install PyYAML==6.0.3
+          archive="$RUNNER_TEMP/mihomo.gz"
+          curl -fsSL --retry 3 --retry-delay 2 -o "$archive" \
+            "https://github.com/MetaCubeX/mihomo/releases/download/${MIHOMO_VERSION}/mihomo-linux-amd64-compatible-${MIHOMO_VERSION}.gz"
+          printf '%s  %s\n' "$MIHOMO_SHA256" "$archive" | sha256sum --check
+          gzip -dc "$archive" > "$RUNNER_TEMP/mihomo"
+          chmod +x "$RUNNER_TEMP/mihomo"
+
       - name: Test routing synchronization
         run: |
           python3 -m unittest discover -s scripts/tests -p 'test_remnawave_sync.py' -v
           python3 -m unittest discover -s scripts/tests -p 'test_happ.py' -v
           python3 -m unittest discover -s scripts/tests -p 'test_v2raytun.py' -v
           python3 -m unittest discover -s scripts/tests -p 'test_routing_profiles.py' -v
+          python3 -m unittest discover -s scripts/tests -p 'test_mihomo.py' -v
 
       - name: Install Xray
         shell: bash
@@ -110,7 +131,11 @@ jobs:
           python3 scripts/render-happ.py "$bundle/happ" --build-info "$ru_dir/build-info.json"
           python3 scripts/check-happ.py "$bundle/happ" --assets "$assets" --xray "$xray"
           (cd "$ru_dir" && sha256sum RUSSIAN_IP.JSON RUSSIAN_IP.compact.JSON build-info.json > SHA256SUMS)
-          (cd "$bundle" && sha256sum default.json leastload.json russian-ip/* happ/* > SHA256SUMS)
+          # Geosite tags precede compilation. Pin the commit containing the rebuilt lists.
+          geosite_sha="$(git ls-remote https://github.com/losogudok/freemanvpn-geosite.git refs/heads/master | cut -f1)"
+          python3 scripts/render-mihomo.py "$bundle/mihomo" --geosite-sha "$geosite_sha" --geoip-tag "$FREEMAN_GEOIP_TAG"
+          python3 scripts/check-mihomo.py "$bundle/mihomo" --expanded "$bundle/default.json" --mihomo "$RUNNER_TEMP/mihomo"
+          (cd "$bundle" && sha256sum default.json leastload.json russian-ip/* happ/* mihomo/* > SHA256SUMS)
 
       - uses: actions/upload-artifact@v4
         with:
@@ -187,12 +212,13 @@ jobs:
           name: xray-json
           path: dist/xray-json
 
-      - name: Generate HAPP and INCY profiles from the shared Xray policy
+      - name: Update HAPP, INCY and Mihomo profiles from the validated bundle
         shell: bash
         run: |
           set -euo pipefail
           (cd dist/xray-json && sha256sum --check SHA256SUMS)
           python3 scripts/render-routing-profiles.py dist/xray-json/happ .
+          cp dist/xray-json/mihomo/{default,template_remnawave}.yaml MIHOMO/
 
       - name: Update SINGBOX geodata
         shell: bash
@@ -219,6 +245,10 @@ jobs:
               XRAY_JSON/RUSSIAN_IP.JSON \
               XRAY_JSON/LEASTLOAD.settings.json \
               SINGBOX/DEFAULT.JSON \
+              MIHOMO/ \
+              scripts/render-mihomo.py \
+              scripts/check-mihomo.py \
+              scripts/tests/test_mihomo.py \
               response_rules.json \
               scripts/render-xray-json.sh \
               scripts/check-russian-ip.py \
@@ -241,7 +271,7 @@ jobs:
             fi
           fi
 
-          if git diff --quiet -- HAPP/JSONSUB.DEEPLINK HAPP/DEFAULT.DEEPLINK INCY/DEFAULT.DEEPLINK SINGBOX/DEFAULT.JSON \
+          if git diff --quiet -- HAPP/JSONSUB.DEEPLINK HAPP/DEFAULT.DEEPLINK INCY/DEFAULT.DEEPLINK SINGBOX/DEFAULT.JSON MIHOMO/ \
             && [[ "$xray_source_changed" == "false" ]]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
@@ -257,7 +287,7 @@ jobs:
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
 
-          git add HAPP/DEFAULT.JSON HAPP/WHITELIST.JSON HAPP/JSONSUB.JSON HAPP/DEFAULT.DEEPLINK HAPP/WHITELIST.DEEPLINK HAPP/JSONSUB.DEEPLINK INCY/DEFAULT.JSON INCY/WHITELIST.JSON INCY/JSONSUB.JSON INCY/DEFAULT.DEEPLINK INCY/WHITELIST.DEEPLINK INCY/JSONSUB.DEEPLINK SINGBOX/DEFAULT.JSON
+          git add HAPP/DEFAULT.JSON HAPP/WHITELIST.JSON HAPP/JSONSUB.JSON HAPP/DEFAULT.DEEPLINK HAPP/WHITELIST.DEEPLINK HAPP/JSONSUB.DEEPLINK INCY/DEFAULT.JSON INCY/WHITELIST.JSON INCY/JSONSUB.JSON INCY/DEFAULT.DEEPLINK INCY/WHITELIST.DEEPLINK INCY/JSONSUB.DEEPLINK SINGBOX/DEFAULT.JSON MIHOMO/default.yaml MIHOMO/template_remnawave.yaml
 
           if git diff --cached --quiet; then
             exit 0
@@ -469,6 +499,7 @@ jobs:
       REMNAWAVE_LEASTLOAD_TEMPLATE_UUID: ${{ vars.REMNAWAVE_LEASTLOAD_TEMPLATE_UUID }}
       REMNAWAVE_V2RAYTUN_TEMPLATE_UUID: ${{ vars.REMNAWAVE_V2RAYTUN_TEMPLATE_UUID }}
       REMNAWAVE_V2RAYTUN_AUTO_TEMPLATE_UUID: ${{ vars.REMNAWAVE_V2RAYTUN_AUTO_TEMPLATE_UUID }}
+      REMNAWAVE_MIHOMO_TEMPLATE_UUID: ${{ vars.REMNAWAVE_MIHOMO_TEMPLATE_UUID }}
       REMNAWAVE_SINGBOX_TEMPLATE_UUID: ${{ vars.REMNAWAVE_SINGBOX_TEMPLATE_UUID }}
       REMNAWAVE_RU_IP_TEMPLATE_UUID: ${{ vars.REMNAWAVE_RU_IP_TEMPLATE_UUID }}
       REMNAWAVE_HAPP_TEMPLATE_UUID: ${{ vars.REMNAWAVE_HAPP_TEMPLATE_UUID }}
@@ -497,7 +528,9 @@ jobs:
           sing-box version
 
       - name: Test Remnawave synchronization
-        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
+        run: |
+          python3 -m pip install PyYAML==6.0.3
+          python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
 
       - uses: actions/download-artifact@v4
         with:

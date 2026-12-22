@@ -119,19 +119,14 @@
 > [!NOTE]
 > Клиенты: SFA, SFI, SFM, SFT и Karing. Требуется sing-box 1.13+. Списки `.srs` берутся из freemanvpn-geoip/geosite и закреплены по коммиту релиза; обновление выполняет GitHub Actions. Настройка панели и проверка — в [инструкции](docs/runbooks/singbox.md).
 
-## 💻 Установка для Mihomo (Clash Meta)
+## 🐇 RabbitHole и Mihomo
 
-Готовые YAML-шаблоны в папке `MIHOMO/`:
+В RabbitHole добавьте обычную ссылку подписки FreemanVPN и оставьте режим маршрутизации по умолчанию. После синхронизации панели Remnawave выдаёт готовый YAML. В группе `PROXY` можно оставить `Auto` или выбрать сервер вручную.
 
-<table width="100%">
-<thead><tr><th align="left">Файл</th><th align="left">Описание</th></tr></thead>
-<tbody>
-<tr><td><code>default.yaml</code></td><td>DEFAULT конфиг для добавления в приложение вручную и 40+ rule-провайдерами</td></tr>
-<tr><td><code>template_remnawave.yaml</code></td><td>DEFAULT конфиг для интеграции с панелью Remnawave</td></tr>
-</tbody>
-</table>
+- [template_remnawave.yaml](MIHOMO/template_remnawave.yaml) — шаблон для панели. Remnawave добавляет доступные серверы при выдаче подписки.
+- [default.yaml](MIHOMO/default.yaml) — для ручного импорта. Замените URL в `proxy-providers.subscription.url` ссылкой на подписку в формате Mihomo.
 
-Подставьте URL вашей подписки и используйте с любым Mihomo-совместимым клиентом (Clash Mi, Clash Verge и др.).
+Порядок правил и DNS берутся из [Xray DEFAULT](XRAY_JSON/DEFAULT.JSON). [Сборка, настройка панели и проверка](docs/runbooks/mihomo.md).
 
 ---
 
@@ -231,7 +226,7 @@
 <tr><td><a href="https://github.com/losogudok/3x-ui">🚀 3x-ui</a></td><td>Кастомный форк с встроенным FreemanVPN-роутингом, UI-выбором профиля и автообновлением geo-файлов</td></tr>
 <tr><td><a href="ADDON_AUTOROUTING/Marzban/">Marzban</a></td><td><code>subscription.py</code> — один файл для JSON и Non-JSON подписок, тип роутинга через env var</td></tr>
 <tr><td><a href="ADDON_AUTOROUTING/Marzneshin/">Marzneshin</a></td><td><code>subscription.py</code> — один файл для JSON и Non-JSON подписок, тип роутинга через env var</td></tr>
-<tr><td><a href="ADDON_AUTOROUTING/Remnawave/">Remnawave</a></td><td>GitHub Actions обновляет HAPP/INCY Response Rules, XRAY_JSON и sing-box шаблоны через API</td></tr>
+<tr><td><a href="ADDON_AUTOROUTING/Remnawave/">Remnawave</a></td><td>GitHub Actions обновляет HAPP/INCY Response Rules, шаблоны XRAY_JSON, sing-box и Mihomo через API</td></tr>
 </tbody>
 </table>
 
@@ -248,8 +243,9 @@ GitHub Actions:
 - Закрепляет `.srs`-ссылки sing-box за коммитами релизов freemanvpn-geoip/geosite
 - Генерирует base64-диплинки для Happ и INCY
 - Разворачивает FreemanVPN geo-категории в домены/CIDR и синхронизирует самодостаточный XRAY_JSON шаблон v2RayTun с Remnawave
-- Синхронизирует DEFAULT-роутинг HAPP, INCY, XRAY_JSON и sing-box с Remnawave как одну транзакцию
+- Синхронизирует DEFAULT-роутинг HAPP, INCY, XRAY_JSON, sing-box и Mihomo с Remnawave как одну транзакцию
 - Проверяет sing-box конфигурацию и паритет с XRAY_JSON
+- Собирает оба YAML для Mihomo, проверяет их ядром и сравнивает содержимое списков с развёрнутым Xray DEFAULT
 - Общий workflow **Update Routing Configs** собирает и проверяет Russian IP, публикует [релиз](https://github.com/losogudok/freemanvpn-routing/releases/tag/russian-ip) и обновляет шаблон по `REMNAWAVE_RU_IP_TEMPLATE_UUID` в общей транзакции Remnawave
 - Коммитит изменения автоматически
 

@@ -155,6 +155,28 @@
       }
     },
     {
+      "name": "MIHOMO",
+      "description": "Serve the FreemanVPN Mihomo template to RabbitHole and Mihomo",
+      "enabled": true,
+      "operator": "AND",
+      "conditions": [
+        {
+          "headerName": "user-agent",
+          "operator": "REGEX",
+          "value": "^(?:rabbit(?:[ -]?hole)?|mihomo)(?:[/\\s]|$)",
+          "caseSensitive": false
+        }
+      ],
+      "responseType": "MIHOMO",
+      "responseModifications": {
+        "subscriptionTemplate": "Default",
+        "excludeHostsByTags": [
+          "XRAY_COMPACT_ONLY",
+          "XRAY_EXPANDED_ONLY"
+        ]
+      }
+    },
+    {
       "name": "Fallback Base64",
       "description": "System critical: do not delete or disable this rule.",
       "enabled": true,

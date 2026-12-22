@@ -1,0 +1,40 @@
+# Shared client settings. The renderer adds DNS, hosts, proxies and routing.
+mixed-port: 7890
+mode: rule
+log-level: warning
+allow-lan: false
+unified-delay: true
+tcp-concurrent: true
+tun:
+  enable: true
+  stack: system
+  auto-route: true
+  auto-detect-interface: true
+  strict-route: true
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+sniffer:
+  enable: true
+  override-destination: true
+  parse-pure-ip: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+profile:
+  store-selected: true
+  store-fake-ip: true
+proxy-groups:
+  - name: PROXY
+    type: select
+    proxies: [Auto]
+  - name: Auto
+    type: url-test
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 150
+    hidden: true

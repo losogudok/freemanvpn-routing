@@ -21,6 +21,7 @@ OTHER_UUID = "33333333-3333-4333-8333-333333333333"
 COMPACT_UUID = "44444444-4444-4444-8444-444444444444"
 COMPACT_AUTO_UUID = "55555555-5555-4555-8555-555555555555"
 SINGBOX_UUID = "66666666-6666-4666-8666-666666666666"
+MIHOMO_UUID = "99999999-9999-4999-8999-999999999999"
 RU_UUID = "77777777-7777-4777-8777-777777777777"
 BASE = {
     "remnawave": {"addVirtualHostAsOutbound": True},
@@ -98,6 +99,7 @@ class SyncTest(unittest.TestCase):
         self.happ_payload = "new-happ"
         self.compact_pins = ("", "")
         self.singbox_pin = ""
+        self.mihomo_pin = ""
         self.ru_pin = ""
         self.rendered_dir = None
         self.happ_pins = ("", "", "")
@@ -140,7 +142,8 @@ class SyncTest(unittest.TestCase):
                 target = payload["uuid"]
                 test.patches.append(target)
                 if self.path == "/api/subscription-templates":
-                    test.templates[target]["templateJson"] = payload["templateJson"]
+                    field = "encodedTemplateYaml" if test.templates[target]["templateType"] == "MIHOMO" else "templateJson"
+                    test.templates[target][field] = payload[field]
                     obj = test.templates[target]
                 else:
                     test.settings.update(payload)
@@ -158,7 +161,7 @@ class SyncTest(unittest.TestCase):
                 elif test.failure == "persisted:" + target:
                     test.failure = None
                     response = copy.deepcopy(obj)
-                    test.templates[target]["templateJson"] = {"incorrect": "persisted state"}
+                    test.templates[target][field] = {"incorrect": "persisted state"}
                     self.respond(response)
                 else:
                     self.respond(obj)
@@ -181,6 +184,7 @@ class SyncTest(unittest.TestCase):
                "REMNAWAVE_V2RAYTUN_TEMPLATE_UUID": self.compact_pins[0],
                "REMNAWAVE_V2RAYTUN_AUTO_TEMPLATE_UUID": self.compact_pins[1],
                "REMNAWAVE_SINGBOX_TEMPLATE_UUID": self.singbox_pin,
+               "REMNAWAVE_MIHOMO_TEMPLATE_UUID": self.mihomo_pin,
                "REMNAWAVE_RU_IP_TEMPLATE_UUID": self.ru_pin,
                "REMNAWAVE_HAPP_TEMPLATE_UUID": self.happ_pins[0],
                "REMNAWAVE_HAPP_AUTO_TEMPLATE_UUID": self.happ_pins[1],
@@ -492,6 +496,82 @@ class SyncTest(unittest.TestCase):
         self.happ_payload = "happ://routing/onadd/" + base64.b64encode(json.dumps(self.geo_urls).encode()).decode()
         self.initial_templates = copy.deepcopy(self.templates)
         self.initial_settings = copy.deepcopy(self.settings)
+
+    def add_mihomo_template(self):
+        shutil.copytree(REPO / "MIHOMO", self.root / "MIHOMO")
+        self.templates[MIHOMO_UUID] = {
+            "uuid": MIHOMO_UUID, "templateType": "MIHOMO", "name": "Default",
+            "encodedTemplateYaml": base64.b64encode(b"mode: global").decode(),
+        }
+        self.templates[OTHER_UUID] = {"uuid": OTHER_UUID, "templateType": "CLASH", "name": "Default"}
+        self.settings["responseRules"]["rules"].append({
+            "name": "Fallback Base64", "responseType": "XRAY_BASE64", "conditions": [],
+        })
+        self.initial_settings = copy.deepcopy(self.settings)
+        self.initial_templates = copy.deepcopy(self.templates)
+
+    def test_mihomo_yaml_and_rabbit_rule_sync_idempotently(self):
+        self.add_mihomo_template()
+        for iteration in range(2):
+            result = self.run_sync()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            yaml = base64.b64decode(self.templates[MIHOMO_UUID]["encodedTemplateYaml"])
+            self.assertEqual(yaml, (REPO / "MIHOMO/template_remnawave.yaml").read_bytes())
+            self.assertNotIn(OTHER_UUID, self.patches)
+            rules = self.settings["responseRules"]["rules"]
+            self.assertEqual([r["name"] for r in rules], ["HAPP", "INCY", "MIHOMO", "Fallback Base64"])
+            self.assertEqual(rules[-2]["responseType"], "MIHOMO")
+            mods = rules[-2]["responseModifications"]
+            self.assertEqual(mods["subscriptionTemplate"], "Default")
+            self.assertIn("XRAY_COMPACT_ONLY", mods["excludeHostsByTags"])
+            self.assertIn("XRAY_EXPANDED_ONLY", mods["excludeHostsByTags"])
+            if iteration == 0:
+                mods["headers"] = [{"key": "x-keep", "value": "1"}]
+                mods["excludeHostsByTags"].append("KEEP")
+            else:
+                self.assertIn("KEEP", mods["excludeHostsByTags"])
+                self.assertEqual(mods["headers"], [{"key": "x-keep", "value": "1"}])
+
+    def test_mihomo_uses_validated_bundle_and_pinned_name(self):
+        self.add_mihomo_template()
+        self.mihomo_pin = MIHOMO_UUID
+        self.templates[MIHOMO_UUID]["name"] = "Mobile"
+        self.add_happ_bundle()
+        result = self.run_sync()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("checksum coverage", result.stderr)
+        self.assertEqual(self.patches, [])
+        path = self.rendered_dir / "mihomo/template_remnawave.yaml"
+        path.parent.mkdir()
+        path.write_text("# validated profile\nmode: rule\n")
+        with (self.rendered_dir / "SHA256SUMS").open("a") as manifest:
+            manifest.write(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  mihomo/template_remnawave.yaml\n")
+        result = self.run_sync()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rule = self.settings["responseRules"]["rules"][-2]
+        self.assertEqual(rule["responseModifications"]["subscriptionTemplate"], "Mobile")
+        self.assertEqual(base64.b64decode(self.templates[MIHOMO_UUID]["encodedTemplateYaml"]), path.read_bytes())
+
+    def test_mihomo_refuses_wrong_type_and_conflicting_rule_before_writes(self):
+        self.add_mihomo_template()
+        self.mihomo_pin = OTHER_UUID
+        self.assertNotEqual(self.run_sync().returncode, 0)
+        self.mihomo_pin = ""
+        self.settings["responseRules"]["rules"].insert(1, {"name": "MIHOMO", "conditions": []})
+        self.assertNotEqual(self.run_sync().returncode, 0)
+        self.assertEqual(self.patches, [])
+
+    def test_mihomo_rolls_back_yaml_and_settings(self):
+        self.add_mihomo_template()
+        for failure in (MIHOMO_UUID, "persisted:" + MIHOMO_UUID, "settings"):
+            with self.subTest(failure=failure):
+                self.failure = failure
+                self.patches = []
+                result = self.run_sync()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(self.patches.count(MIHOMO_UUID), 2)
+                self.assertEqual(self.templates, self.initial_templates)
+                self.assertEqual(self.settings, self.initial_settings)
 
     def add_singbox_template(self):
         self.templates[SINGBOX_UUID] = {

@@ -276,12 +276,53 @@ if [[ "$happ_enabled" == "true" ]]; then
     current_responses+=("$work_dir/current-happ-$i.json")
   done
 fi
+# Remnawave stores Mihomo YAML as base64, separately from JSON templates.
+# "Default" is shared by several formats, so always scope discovery by type.
+mihomo_uuid="$(jq -er --arg pin "${REMNAWAVE_MIHOMO_TEMPLATE_UUID:-}" '
+  [(.response // .).templates[] | select(.templateType == "MIHOMO")
+    | select(if $pin == "" then .name == "Default" else .uuid == $pin end)]
+  | if length == 1 then .[0].uuid
+    elif length == 0 and $pin == "" then ""
+    else error("Expected one MIHOMO template for Default or the configured UUID") end
+' <<< "$TEMPLATES_LIST")"
+printf 'null\n' > "$work_dir/mihomo-rule.json"
+if [[ -n "$mihomo_uuid" ]]; then
+  mihomo_source="$repo_dir/MIHOMO/template_remnawave.yaml"
+  if [[ -n "$rendered_dir" ]]; then
+    awk '$2 == "mihomo/template_remnawave.yaml" { found++ } END { exit(found != 1) }' "$rendered_dir/SHA256SUMS" || {
+      echo "Missing checksum coverage for Mihomo template" >&2; exit 1;
+    }
+    mihomo_source="$rendered_dir/mihomo/template_remnawave.yaml"
+  fi
+  [[ -s "$mihomo_source" ]] || { echo "Missing Mihomo template" >&2; exit 1; }
+  get_json "$TEMPLATES_URL/$mihomo_uuid" > "$work_dir/current-mihomo.json"
+  mihomo_name="$(jq -er --arg uuid "$mihomo_uuid" '
+    (.response // .) | select(.uuid == $uuid and .templateType == "MIHOMO")
+    | .name | select(type == "string" and length > 0)
+  ' "$work_dir/current-mihomo.json")"
+  jq -e --arg name "$mihomo_name" '
+    [.rules[] | select(.name == "MIHOMO" and .responseType == "MIHOMO")]
+    | if length == 1 then .[0] else error("Expected one local MIHOMO response rule") end
+    | .responseModifications.subscriptionTemplate = $name
+  ' "$repo_dir/response_rules.json" > "$work_dir/mihomo-rule.json"
+  template_uuids+=("$mihomo_uuid")
+  rendered_templates+=("$mihomo_source")
+  current_responses+=("$work_dir/current-mihomo.json")
+fi
 if (( $(printf '%s\n' "${template_uuids[@]}" | sort -u | wc -l) != ${#template_uuids[@]} )); then
   echo "All managed template UUIDs must be different" >&2
   exit 1
 fi
 
 for i in "${!template_uuids[@]}"; do
+  if [[ "${template_uuids[$i]}" == "$mihomo_uuid" ]]; then
+    jq -cn --arg uuid "$mihomo_uuid" --rawfile yaml "${rendered_templates[$i]}" \
+      '{uuid: $uuid, encodedTemplateYaml: ($yaml | @base64)}' > "$work_dir/patch-$i.json"
+    jq -ce '(.response // .)
+      | select(.encodedTemplateYaml | type == "string" and length > 0)
+      | {uuid, encodedTemplateYaml}' "${current_responses[$i]}" > "$work_dir/rollback-$i.json"
+    continue
+  fi
   # Preserve existing listener ports in both Auto variants. Empty compact
   # templates inherit DEFAULT's ports on their first sync.
   if [[ "${template_uuids[$i]}" == "${pool_uuids[0]}" \
@@ -324,6 +365,7 @@ SETTINGS_PATCH_PAYLOAD="$(
     --arg incy "$INCY_DEFAULT" \
     --argjson shared_compact "$shared_compact" \
     --slurpfile v2raytun "$work_dir/v2raytun-rule.json" \
+    --slurpfile mihomo "$work_dir/mihomo-rule.json" \
     --slurpfile singbox "$work_dir/singbox-template.json" \
     --slurpfile happ_target "$work_dir/happ-target.json" \
     '
@@ -332,6 +374,7 @@ SETTINGS_PATCH_PAYLOAD="$(
       | ([$rules | to_entries[] | select(.value.name == "SINGBOX") | .key] | .[0]) as $singbox_index
       | ([$rules | to_entries[] | select(.value.name == "THRONE" or .value.name == "XRAY_JSON_CLIENTS") | .key] | .[0]) as $throne_index
       | ([$rules | to_entries[] | select((.value.conditions // null) == []) | .key] | .[0]) as $fallback_index
+      | ([$rules | to_entries[] | select(.value.name == "MIHOMO") | .key]) as $mihomo_indices
       | ([$rules | to_entries[] | select(.value.name == "HAPP_PRIVATE_RUSSIAN_IP") | .key]) as $private
       | ([$rules | to_entries[] | select(.value.name == "HAPP") | .key]) as $happ_indices
       | (if ($private | length) == 0 then "HAPP" else "HAPP_PRIVATE_RUSSIAN_IP" end) as $happ_rule_name
@@ -359,6 +402,13 @@ SETTINGS_PATCH_PAYLOAD="$(
           error("expected exactly one INCY response rule; found rule names: " + ([$rules[].name] | join(", ") | if . == "" then "<none>" else . end))
         elif $v2raytun[0] != null and ([$rules[] | select(.name == "V2RAYTUN")] | length) != 1 then
           error("expected exactly one V2RAYTUN response rule before enabling compact templates")
+        elif $mihomo[0] == null and ($mihomo_indices | length) > 0 then
+          error("MIHOMO response rule exists without a matching template")
+        elif $mihomo[0] != null and (($mihomo_indices | length) > 1 or $fallback_index == null
+          or ($mihomo_indices | length) == 1 and ($mihomo_indices[0] >= $fallback_index
+            or $rules[$mihomo_indices[0]].conditions != $mihomo[0].conditions
+            or $rules[$mihomo_indices[0]].enabled != true)) then
+          error("Expected one enabled MIHOMO rule with RabbitHole conditions before fallback")
         elif $singbox[0] == null and ([$rules[] | select(.name == "SINGBOX")] | length) > 0 then
           error("SINGBOX response rule exists but the Default Singbox template is missing")
         elif $singbox[0] != null and ([$rules[] | select(.name == "SINGBOX")] | length) != 1 then
@@ -393,6 +443,9 @@ SETTINGS_PATCH_PAYLOAD="$(
             ),
             responseRules: (
               $settings.responseRules
+              | if $mihomo[0] != null and ($mihomo_indices | length) == 0 then
+                  .rules = (.rules[:$fallback_index] + [$mihomo[0]] + .rules[$fallback_index:])
+                else . end
               | .rules |= map(
                   if .name == $happ_rule_name and $happ_target[0] != null then
                     .responseType = "XRAY_JSON"
@@ -431,6 +484,12 @@ SETTINGS_PATCH_PAYLOAD="$(
                         + [$v2raytun[0].responseModifications.headers[]
                             | select(.key == "routing" or .key == "geoipurl" or .key == "geositeurl")]
                       )
+                  elif .name == "MIHOMO" and $mihomo[0] != null then
+                    .responseType = "MIHOMO"
+                    | .responseModifications.subscriptionTemplate = $mihomo[0].responseModifications.subscriptionTemplate
+                    | .responseModifications.excludeHostsByTags = (
+                        ((.responseModifications.excludeHostsByTags // [])
+                          + $mihomo[0].responseModifications.excludeHostsByTags) | unique)
                   elif .name == "SINGBOX" and $singbox[0] != null then
                     .responseType = "SINGBOX"
                     | .responseModifications = (
@@ -501,6 +560,13 @@ patch_template() {
     -H "$AUTH_HEADER" --data-binary "@$1" "$TEMPLATES_URL"
 }
 
+verify_template() {
+  jq -e --slurpfile expected "$1" '
+    (.response // .) as $actual
+    | $expected[0] | to_entries | all(.[]; $actual[.key] == .value)
+  ' > /dev/null
+}
+
 rollback() {
   local original_status=$?
   local rollback_failed=false
@@ -535,12 +601,9 @@ rollback() {
   # response. Roll back in reverse order, including an uncertain write.
   for (( i=attempted_templates-1; i>=0; i-- )); do
     if rollback_response="$(patch_template "$work_dir/rollback-$i.json")" \
-      && jq -e --slurpfile expected "$work_dir/current-$i.json" \
-        '(.response // .).templateJson == $expected[0]' \
-        <<< "$rollback_response" > /dev/null \
+      && verify_template "$work_dir/rollback-$i.json" <<< "$rollback_response" \
       && get_json "$TEMPLATES_URL/${template_uuids[$i]}" > "$work_dir/rollback-readback-$i.json" \
-      && jq -e --slurpfile expected "$work_dir/current-$i.json" \
-        '(.response // .).templateJson == $expected[0]' "$work_dir/rollback-readback-$i.json" > /dev/null; then
+      && verify_template "$work_dir/rollback-$i.json" < "$work_dir/rollback-readback-$i.json"; then
       echo "Rolled back Remnawave template ${template_uuids[$i]}" >&2
     else
       echo "Failed to roll back Remnawave template ${template_uuids[$i]}" >&2
@@ -558,12 +621,9 @@ trap rollback ERR
 for i in "${!template_uuids[@]}"; do
   attempted_templates=$((i+1))
   TEMPLATE_PATCH_RESPONSE="$(patch_template "$work_dir/patch-$i.json")"
-  jq -e --slurpfile tpl "${rendered_templates[$i]}" \
-    '(.response // .).templateJson == $tpl[0]' \
-    <<< "$TEMPLATE_PATCH_RESPONSE" > /dev/null
+  verify_template "$work_dir/patch-$i.json" <<< "$TEMPLATE_PATCH_RESPONSE" || rollback
   get_json "$TEMPLATES_URL/${template_uuids[$i]}" > "$work_dir/readback-$i.json" || rollback
-  jq -e --slurpfile tpl "${rendered_templates[$i]}" \
-    '(.response // .).templateJson == $tpl[0]' "$work_dir/readback-$i.json" > /dev/null
+  verify_template "$work_dir/patch-$i.json" < "$work_dir/readback-$i.json" || rollback
 done
 
 settings_updated=true
