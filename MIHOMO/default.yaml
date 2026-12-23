@@ -240,19 +240,19 @@ rule-providers:
     type: http
     behavior: ipcidr
     format: mrs
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geoip/202612221001/release/mihomo/private.mrs
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geoip/202612230950/release/mihomo/private.mrs
     interval: 86400
   geoip-direct:
     type: http
     behavior: ipcidr
     format: mrs
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geoip/202612221001/release/mihomo/direct.mrs
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geoip/202612230950/release/mihomo/direct.mrs
     interval: 86400
   geoip-blizzard:
     type: http
     behavior: ipcidr
     format: mrs
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geoip/202612221001/release/mihomo/blizzard.mrs
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geoip/202612230950/release/mihomo/blizzard.mrs
     interval: 86400
 rules:
 - RULE-SET,geosite-win-spy,REJECT
