@@ -201,161 +201,161 @@
         "type": "remote",
         "tag": "geosite-private",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/private.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/private.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-category-ru",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/category-ru.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/category-ru.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-whitelist",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/whitelist.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/whitelist.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-apple",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/apple.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/apple.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-epicgames",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/epicgames.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/epicgames.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-riot",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/riot.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/riot.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-escapefromtarkov",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/escapefromtarkov.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/escapefromtarkov.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-steam",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/steam.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/steam.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-twitch",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/twitch.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/twitch.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-pinterest",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/pinterest.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/pinterest.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-faceit",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/faceit.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/faceit.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-blizzard",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/blizzard.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/blizzard.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-ip-checkers",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/ip-checkers.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/ip-checkers.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-spotify",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/spotify.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/spotify.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-google-play",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/google-play.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/google-play.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-github",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/github.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/github.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-twitch-ads",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/twitch-ads.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/twitch-ads.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-youtube",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/youtube.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/youtube.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-telegram",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/telegram.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/telegram.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-proxy",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/proxy.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/proxy.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-win-spy",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/win-spy.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/win-spy.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-torrent",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/torrent.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/torrent.srs",
         "download_detour": "direct"
       },
       {
         "type": "remote",
         "tag": "geosite-category-ads",
         "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@5a4fd5f4c7ec34f58c0f0838dd6111a0af2e5805/sing-box/category-ads.srs",
+        "url": "https://cdn.jsdelivr.net/gh/losogudok/freemanvpn-geosite@99ce818ac58816cbdf6a959f9d020871e1ffdb4a/sing-box/category-ads.srs",
         "download_detour": "direct"
       },
       {

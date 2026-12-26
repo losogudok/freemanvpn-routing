@@ -100,133 +100,139 @@ rule-providers:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/win-spy.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/win-spy.list
     interval: 86400
   geosite-torrent:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/torrent.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/torrent.list
     interval: 86400
   geosite-category-ads:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/category-ads.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/category-ads.list
     interval: 86400
   geosite-google-play:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/google-play.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/google-play.list
     interval: 86400
   geosite-github:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/github.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/github.list
     interval: 86400
   geosite-twitch-ads:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/twitch-ads.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/twitch-ads.list
     interval: 86400
   geosite-youtube:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/youtube.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/youtube.list
     interval: 86400
   geosite-telegram:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/telegram.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/telegram.list
+    interval: 86400
+  geosite-proxy:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/proxy.list
     interval: 86400
   geosite-private:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/private.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/private.list
     interval: 86400
   geosite-category-ru:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/category-ru.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/category-ru.list
     interval: 86400
   geosite-whitelist:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/whitelist.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/whitelist.list
     interval: 86400
   geosite-apple:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/apple.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/apple.list
     interval: 86400
   geosite-epicgames:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/epicgames.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/epicgames.list
     interval: 86400
   geosite-riot:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/riot.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/riot.list
     interval: 86400
   geosite-escapefromtarkov:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/escapefromtarkov.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/escapefromtarkov.list
     interval: 86400
   geosite-steam:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/steam.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/steam.list
     interval: 86400
   geosite-twitch:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/twitch.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/twitch.list
     interval: 86400
   geosite-pinterest:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/pinterest.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/pinterest.list
     interval: 86400
   geosite-faceit:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/faceit.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/faceit.list
     interval: 86400
   geosite-blizzard:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/blizzard.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/blizzard.list
     interval: 86400
   geosite-ip-checkers:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/ip-checkers.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/ip-checkers.list
     interval: 86400
   geosite-spotify:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/9d63d9b8a93169660e4a77fb0d5aa0ac65a1899e/release/mihomo/spotify.list
+    url: https://raw.githubusercontent.com/losogudok/freemanvpn-geosite/294b434babd7edbab14a8332b1ec9766c515dd21/release/mihomo/spotify.list
     interval: 86400
   geoip-private:
     type: http
@@ -255,6 +261,7 @@ rules:
 - RULE-SET,geosite-twitch-ads,PROXY
 - RULE-SET,geosite-youtube,PROXY
 - RULE-SET,geosite-telegram,PROXY
+- RULE-SET,geosite-proxy,PROXY
 - RULE-SET,geosite-private,DIRECT
 - RULE-SET,geosite-category-ru,DIRECT
 - RULE-SET,geosite-whitelist,DIRECT
