@@ -173,7 +173,7 @@ class SingBoxTest(unittest.TestCase):
             shas.setdefault(match.group("kind"), set()).add(match.group("sha"))
         self.assertEqual(len(shas["geosite"]), 1)
         self.assertEqual(len(shas["geoip"]), 1)
-        self.assertEqual(len(self.rule_sets), 25)
+        self.assertEqual(len(self.rule_sets), 26)
 
     def test_response_rule_is_ordered_and_scoped_to_singbox_clients(self):
         rules = json.loads(RESPONSE_RULES_PATH.read_text())["rules"]
@@ -207,7 +207,7 @@ class SingBoxTest(unittest.TestCase):
             module.rewrite_url("https://example.invalid/youtube.srs", shas)
 
         document = copy.deepcopy(self.singbox)
-        self.assertEqual(module.rewrite_document(document, shas), 25)
+        self.assertEqual(module.rewrite_document(document, shas), 26)
         urls = [rule_set["url"] for rule_set in document["route"]["rule_set"]]
         self.assertTrue(all("/sing-box/" in url for url in urls))
         self.assertTrue(all("/release/sing-box/" not in url for url in urls))
